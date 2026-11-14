@@ -1,0 +1,33 @@
+{
+  "perfis": [
+    "utilizador",
+    "gestor",
+    "operador",
+    "administrador"
+  ],
+  "recursos": [
+    "relatórios",
+    "faturas",
+    "anulação",
+    "notificações",
+    "relatório",
+    "ficheiro",
+    "coisas"
+  ],
+  "acoes": [
+    "consultar",
+    "eliminar",
+    "aprovar",
+    "enviar",
+    "apagar",
+    "altera"
+  ],
+  "modalidades": [
+    "pode",
+    "deve"
+  ],
+  "termos_ambiguos": [
+    "coisas",
+    "alguém"
+  ]
+}

@@ -1,0 +1,7 @@
+O utilizador pode consultar relatórios do seu departamento.
+O gestor não pode eliminar faturas superiores a 150 euros.
+O operador deve aprovar uma anulação quando o valor for superior a 500 euros.
+O sistema pode enviar notificações ao administrador durante o período de auditoria.
+Alguém deve aprovar o relatório.
+Deve-se apagar o ficheiro.
+O gestor altera coisas.

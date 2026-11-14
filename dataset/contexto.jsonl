@@ -1,0 +1,2 @@
+{"id":"d001","titulo":"Faturas","texto":"Uma fatura representa uma venda e tem um valor monetário. Apenas gestores podem anular faturas.","etiquetas":["fatura","venda","gestor","anulação"]}
+{"id":"d002","titulo":"Ficheiros","texto":"Ficheiros são recursos documentais que podem ser eliminados pelo utilizador autorizado.","etiquetas":["ficheiro","documento","eliminação"]}

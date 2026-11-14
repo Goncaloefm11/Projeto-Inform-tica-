@@ -1,0 +1,8 @@
+{
+  "estado": "rascunho_para_validacao_humana",
+  "perfis": ["utilizador", "gestor", "operador"],
+  "recursos": ["ficheiro", "fatura", "relatório"],
+  "acoes": ["ELIMINAR", "APROVAR", "MOSTRAR"],
+  "modalidades": ["PERMISSÃO", "PROIBIÇÃO", "OBRIGAÇÃO"],
+  "termos_ambiguos": ["alguém", "coisas", "algo"]
+}

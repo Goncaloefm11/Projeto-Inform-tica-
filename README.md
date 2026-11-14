@@ -1,5 +1,4 @@
-# Projeto-Inform-tica-
-# Linguagem Natural Controlada para Regras Corporativas
+# Linguagem Natural Controlada 
 
 Implementação em Python de um fragmento de Português Controlado (MOCL) para converter regras corporativas (controlo de acessos e auditoria) numa Árvore de Sintaxe Abstrata (AST) determinística. A solução elimina ambiguidades e alucinações de LLMs, assegurando a verificação formal e segura de políticas de negócio.
 
@@ -13,14 +12,14 @@ Para resolver isto, o nosso sistema utiliza uma abordagem rigorosa e formal base
 1. **Controlo de Acessos (Domínio I):** Políticas deônticas baseadas em permissões, proibições e obrigações.
 2. **Auditoria Transacional (Domínio II):** Monitorização de risco, anulações atípicas e consultas analíticas no retalho.
 
-## ⚙️ Arquitetura do Sistema
+## Arquitetura do Sistema
 
 O pipeline de processamento em Python divide-se em três fases sequenciais:
 1. **Analisador Léxico (Lexer):** Segmentação e classificação de *tokens* com base num dicionário controlado rigoroso.
 2. **Analisador Sintático (Parser):** Validação sintática determinística através de expressões regulares adaptadas à gramática do projeto.
 3. **Geração da AST:** Transformação da frase validada numa estrutura de dados tipada (Árvore de Sintaxe Abstrata), pronta a ser transposta para código executável.
 
-## 🚀 Como Executar
+## Como Executar
 
 **Pré-requisitos:**
 * Python 3.x (Não requer bibliotecas externas além da standard library `re`).

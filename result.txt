@@ -1,0 +1,69 @@
+=== INÍCIO DA ANÁLISE NEURO-SIMBÓLICA (SPACY + GEMINI 2.5) ===
+
+Debug - Falha na tentativa 1: [gemini-3.8-flash] 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}
+{
+  "Frase_Original": "O sistema mostra a quantidade de anulações por operador no último mês.",
+  "AST": {
+    "Recurso_Base": "quantidade",
+    "Restrição_Recurso": "de anulações por operador",
+    "Tempo_Contexto": "no último mês",
+    "Sujeito": "O sistema",
+    "Ação": "MOSTRAR"
+  },
+  "Avaliacao_LLM": {
+    "status": "OK",
+    "confianca": 90,
+    "motivo": "A regra apresenta sujeito, ação observável, métrica clara e delimitação temporal definida, sendo funcionalmente compreensível e testável."
+  }
+}
+------------------------------------------------------------
+{
+  "Frase_Original": "O utilizador pode eliminar ficheiros.",
+  "AST": {
+    "Recurso_Base": "ficheiro",
+    "Sujeito": "O utilizador",
+    "Ação": "ELIMINAR"
+  },
+  "Avaliacao_LLM": {
+    "status": "NOK",
+    "confianca": 90,
+    "motivo": "A regra é ambígua e incompleta, pois não especifica o perfil do utilizador nem restrições sobre quais ficheiros podem ser eliminados."
+  },
+  "Alertas_Sintaticos": [
+    "Aviso de Qualidade: Linguagem demasiado genérica. Construção de árvore sem deteção de restrições."
+  ]
+}
+------------------------------------------------------------
+{
+  "Frase_Original": "Alguém deve aprovar o relatório se o valor for alto.",
+  "AST": {
+    "Recurso_Base": "relatório",
+    "Sujeito": "o valor",
+    "Ação": "APROVAR",
+    "Condição": "se o valor for alto"
+  },
+  "Avaliacao_LLM": {
+    "status": "NOK",
+    "confianca": 98,
+    "motivo": "A regra é ambígua e não testável: o responsável ('Alguém') é indefinido e a condição ('valor for alto') carece de um critério quantitativo objetivo."
+  },
+  "Alertas_Sintaticos": [
+    "Alerta: O sujeito 'Alguém' é ambíguo. Quem é 'Alguém'?"
+  ]
+}
+------------------------------------------------------------
+{
+  "Frase_Original": "O gestor não pode apagar faturas superiores a 150 euros.",
+  "AST": {
+    "Recurso_Base": "fatura",
+    "Restrição_Recurso": "superiores a 150 euros",
+    "Sujeito": "O gestor",
+    "Ação": "ELIMINAR"
+  },
+  "Avaliacao_LLM": {
+    "status": "NOK",
+    "confianca": 95,
+    "motivo": "A AST não captura a modalidade deôntica ou negação ('não pode'), omitindo que se trata de uma proibição e não de uma permissão de eliminação."
+  }
+}
+------------------------------------------------------------
