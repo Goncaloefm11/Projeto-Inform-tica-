@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linguagem Natural Controlada · Demo</title>
+<style>
+  :root {
+    --verde: #1f6f5f;
+    --verde-escuro: #154d42;
+    --verde-claro: #e8f1ee;
+    --ambar: #e0a33a;
+    --ambar-claro: #fbf1de;
+    --vermelho: #b3412f;
+    --vermelho-claro: #f8e4e0;
+    --texto: #1d2a27;
+    --suave: #5d6b67;
+    --linha: #d7e2de;
+    --fundo: #f6f8f7;
+    --serif: "Cambria", "Georgia", "Times New Roman", serif;
+    --sans: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+    --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fundo); color: var(--texto);
+    font-family: var(--sans); font-size: 15px; line-height: 1.5;
+  }
+  header {
+    background: var(--verde); color: #fff; padding: 22px 32px;
+  }
+  header h1 { font-family: var(--serif); font-size: 26px; margin: 0; }
+  header p { margin: 4px 0 0; opacity: .85; font-size: 14px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 32px 48px; }
+
+  .cartao {
+    background: #fff; border: 1px solid var(--linha); border-radius: 12px;
+    padding: 20px 22px; margin-bottom: 18px;
+  }
+  .cartao h2 {
+    font-family: var(--serif); font-size: 18px; margin: 0 0 12px; color: var(--verde-escuro);
+  }
+
+  .abas { display: flex; gap: 6px; margin-bottom: 12px; }
+  .aba {
+    border: 1px solid var(--linha); background: #fff; border-radius: 999px;
+    padding: 5px 14px; font-size: 13px; cursor: pointer; color: var(--suave);
+  }
+  .aba.ativa { background: var(--verde); border-color: var(--verde); color: #fff; }
+
+  textarea {
+    width: 100%; min-height: 64px; resize: vertical; padding: 12px 14px;
+    font: 16px var(--sans); border: 1px solid var(--linha); border-radius: 8px;
+    color: var(--texto);
+  }
+  textarea:focus, select:focus { outline: 2px solid var(--verde); outline-offset: 1px; }
+  .controlos { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  select {
+    flex: 1; min-width: 260px; padding: 9px 10px; border: 1px solid var(--linha);
+    border-radius: 8px; font: 14px var(--sans); background: #fff; color: var(--texto);
+  }
+  button.principal {
+    background: var(--verde); color: #fff; border: 0; border-radius: 8px;
+    padding: 10px 22px; font: 600 14px var(--sans); cursor: pointer;
+  }
+  button.principal:hover { background: var(--verde-escuro); }
+  button.principal:disabled { opacity: .6; cursor: wait; }
+  .dica { color: var(--suave); font-size: 12px; }
+
+  .grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .grelha { grid-template-columns: 1fr; } }
+
+  .cabecalho-resultado { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+  .frase-analisada { font-family: var(--serif); font-size: 19px; font-style: italic; }
+  .selo {
+    display: inline-flex; align-items: center; gap: 6px; border-radius: 999px;
+    padding: 3px 12px; font-size: 12px; font-weight: 600;
+    background: var(--verde-claro); color: var(--verde-escuro);
+  }
+  .selo .num {
+    background: var(--verde); color: #fff; border-radius: 50%; width: 20px; height: 20px;
+    display: inline-grid; place-items: center; font-family: var(--serif); font-size: 11px;
+  }
+
+  .campos { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
+  .campos dt { color: var(--suave); font-size: 13px; padding-top: 2px; }
+  .campos dd { margin: 0; font-family: var(--mono); font-size: 13.5px; word-break: break-word; }
+  .campos dd.vazio { color: #a8b4b0; font-style: italic; font-family: var(--sans); }
+  .efeito-ALLOW { color: var(--verde); font-weight: 700; }
+  .efeito-DENY { color: var(--vermelho); font-weight: 700; }
+  .efeito-OBLIGATION { color: #a36b0f; font-weight: 700; }
+
+  .alertas { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .alerta {
+    border-left: 4px solid var(--ambar); background: var(--ambar-claro);
+    padding: 8px 12px; border-radius: 6px; font-size: 14px;
+  }
+  .alerta.seguranca { border-color: var(--vermelho); background: var(--vermelho-claro); }
+  .sem-alertas { color: var(--verde); font-size: 14px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--suave); font-weight: 600; border-bottom: 1px solid var(--linha); padding: 6px 8px; }
+  td { border-bottom: 1px solid #edf2f0; padding: 5px 8px; font-family: var(--mono); }
+  tr.destaque td { background: var(--verde-claro); }
+  td.tag { color: var(--verde-escuro); }
+
+  pre {
+    background: #10201c; color: #d9efe8; border-radius: 8px; padding: 14px;
+    font: 12.5px/1.5 var(--mono); overflow: auto; margin: 0; max-height: 360px;
+  }
+  details summary { cursor: pointer; color: var(--suave); font-size: 13px; margin-top: 10px; }
+
+  .lote-tabela td { font-family: var(--sans); vertical-align: top; }
+  .lote-tabela td.mono { font-family: var(--mono); font-size: 12px; }
+  .lote-tabela tr { cursor: pointer; }
+  .lote-tabela tr:hover td { background: var(--fundo); }
+  .contador { display: flex; gap: 18px; margin-bottom: 12px; font-size: 14px; color: var(--suave); }
+  .contador b { color: var(--texto); font-size: 18px; font-family: var(--serif); }
+
+  .erro { color: var(--vermelho); }
+  .escondido { display: none; }
+  footer { text-align: center; color: var(--suave); font-size: 12px; padding: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Linguagem Natural Controlada para Regras Corporativas</h1>
+  <p>Demonstração do protótipo: frase em Português Controlado → AST → saída do domínio</p>
+</header>
+
+<main>
+  <section class="cartao">
+    <div class="abas">
+      <button class="aba ativa" data-modo="uma">Uma frase</button>
+      <button class="aba" data-modo="lote">Várias frases</button>
+    </div>
+
+    <div id="modo-uma">
+      <textarea id="frase" placeholder="Ex.: O utilizador não pode alterar dados se a sessão tiver expirado."></textarea>
+      <div class="controlos">
+        <select id="exemplos"><option value="">Escolher uma frase do corpus…</option></select>
+        <button class="principal" id="analisar">Analisar</button>
+      </div>
+      <div class="dica" style="margin-top:6px">Ctrl + Enter para analisar</div>
+    </div>
+
+    <div id="modo-lote" class="escondido">
+      <textarea id="lote" style="min-height:160px" placeholder="Uma frase por linha"></textarea>
+      <div class="controlos">
+        <select id="grupos"><option value="">Carregar um grupo do corpus…</option></select>
+        <button class="principal" id="analisar-lote">Analisar todas</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="erro" class="cartao erro escondido"></div>
+
+  <!-- Resultado de uma frase -->
+  <div id="resultado" class="escondido">
+    <section class="cartao">
+      <div class="cabecalho-resultado">
+        <span class="selo"><span class="num" id="dominio-num"></span><span id="dominio-nome"></span></span>
+      </div>
+      <div class="frase-analisada" id="frase-analisada"></div>
+    </section>
+
+    <div class="grelha">
+      <section class="cartao">
+        <h2>Árvore de Sintaxe Abstrata</h2>
+        <dl class="campos" id="campos-ast"></dl>
+      </section>
+      <section class="cartao">
+        <h2>Saída do visitor</h2>
+        <dl class="campos" id="campos-saida"></dl>
+      </section>
+    </div>
+
+    <section class="cartao">
+      <h2>Alertas</h2>
+      <div class="alertas" id="alertas"></div>
+    </section>
+
+    <section class="cartao">
+      <h2>Análise do spaCy</h2>
+      <table>
+        <thead><tr><th>#</th><th>Token</th><th>Lema</th><th>POS</th><th>Dependência</th><th>Depende de</th></tr></thead>
+        <tbody id="tokens"></tbody>
+      </table>
+      <details>
+        <summary>Ver JSON completo</summary>
+        <pre id="json"></pre>
+      </details>
+    </section>
+  </div>
+
+  <!-- Resultado de várias frases -->
+  <section id="resultado-lote" class="cartao escondido">
+    <h2>Resultados</h2>
+    <div class="contador" id="contador"></div>
+    <table class="lote-tabela">
+      <thead><tr><th>Frase</th><th>Dom.</th><th>Ação</th><th>Resultado</th><th>Alertas</th></tr></thead>
+      <tbody id="linhas-lote"></tbody>
+    </table>
+  </section>
+</main>
+
+<footer>Linguagem Natural Controlada para Regras Corporativas · Projeto de Informática · UMinho</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const NOMES_DOMINIO = { I: "Controlo de Acesso", II: "Auditoria Transacional" };
+const ROTULOS = {
+  Sujeito: "Sujeito", Operador: "Operador", Acao: "Ação", Recurso: "Recurso",
+  Condicao: "Condição", Contexto: "Contexto", Dominio: "Domínio", Efeito: "Efeito",
+  Tipo: "Tipo", Evento: "Evento", Grafico: "Gráfico", Query: "Query SQL",
+};
+const ORDEM_AST = ["Sujeito", "Operador", "Acao", "Recurso", "Condicao", "Contexto"];
+let grupos = [];
+
+function escapar(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function preencherCampos(el, obj, ordem) {
+  const chaves = ordem ? [...ordem, ...Object.keys(obj).filter((k) => !ordem.includes(k))] : Object.keys(obj);
+  el.innerHTML = chaves.map((k) => {
+    const v = obj[k];
+    const vazio = v === undefined || v === null || v === "";
+    const classe = k === "Efeito" ? ` class="efeito-${escapar(v)}"` : vazio ? ' class="vazio"' : "";
+    return `<dt>${ROTULOS[k] || k}</dt><dd${classe}>${vazio ? "—" : escapar(v)}</dd>`;
+  }).join("");
+}
+
+function resumoSaida(s) {
+  if (s.Efeito) return s.Efeito;
+  if (s.Query) return s.Query;
+  if (s.Tipo === "Visualização") return `Gráfico: ${s.Grafico}`;
+  return s.Tipo;
+}
+
+function mostrarErro(msg) {
+  $("erro").textContent = msg;
+  $("erro").classList.toggle("escondido", !msg);
+}
+
+async function pedir(frases) {
+  const r = await fetch("/api/analisar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ frases }),
+  });
+  const dados = await r.json();
+  if (!r.ok) throw new Error(dados.erro || "Erro no servidor");
+  return dados;
+}
+
+function mostrarResultado(r) {
+  $("resultado-lote").classList.add("escondido");
+  $("resultado").classList.remove("escondido");
+  $("dominio-num").textContent = r.dominio;
+  $("dominio-nome").textContent = "Domínio " + r.dominio + " · " + NOMES_DOMINIO[r.dominio];
+  $("frase-analisada").textContent = "“" + r.frase + "”";
+  preencherCampos($("campos-ast"), r.ast, ORDEM_AST);
+  preencherCampos($("campos-saida"), r.saida);
+
+  $("alertas").innerHTML = r.alertas.length
+    ? r.alertas.map((a) => `<div class="alerta${a.startsWith("Aviso de Segurança") ? " seguranca" : ""}">${escapar(a)}</div>`).join("")
+    : '<div class="sem-alertas">✓ Sem alertas</div>';
+
+  // Destaca os tokens que deram origem a campos da AST
+  const usados = new Set(Object.values(r.ast).join(" ").toLowerCase().split(/\s+/));
+  $("tokens").innerHTML = r.tokens.map((t) => `
+    <tr class="${usados.has(t.texto.toLowerCase()) || usados.has(t.lema.toLowerCase()) ? "destaque" : ""}">
+      <td>${t.i}</td><td>${escapar(t.texto)}</td><td>${escapar(t.lema)}</td>
+      <td class="tag">${t.pos}</td><td class="tag">${t.dep}</td>
+      <td>${t.cabeca === t.i ? "—" : escapar(r.tokens[t.cabeca].texto)}</td>
+    </tr>`).join("");
+
+  const { tokens, ...semTokens } = r;
+  $("json").textContent = JSON.stringify(semTokens, null, 2);
+}
+
+function mostrarLote(lista) {
+  $("resultado").classList.add("escondido");
+  $("resultado-lote").classList.remove("escondido");
+  const comAlertas = lista.filter((r) => r.alertas.length).length;
+  const d1 = lista.filter((r) => r.dominio === "I").length;
+  $("contador").innerHTML = `
+    <span><b>${lista.length}</b> frases</span>
+    <span><b>${d1}</b> Domínio I</span>
+    <span><b>${lista.length - d1}</b> Domínio II</span>
+    <span><b>${comAlertas}</b> com alertas</span>`;
+  $("linhas-lote").innerHTML = lista.map((r, i) => `
+    <tr data-i="${i}">
+      <td>${escapar(r.frase)}</td>
+      <td>${r.dominio}</td>
+      <td class="mono">${escapar(r.ast.Acao || "—")}</td>
+      <td class="mono">${escapar(resumoSaida(r.saida))}</td>
+      <td>${r.alertas.map((a) => `<div class="alerta${a.startsWith("Aviso") ? " seguranca" : ""}" style="padding:3px 8px;font-size:12px">${escapar(a)}</div>`).join("")}</td>
+    </tr>`).join("");
+  $("linhas-lote").querySelectorAll("tr").forEach((tr) =>
+    tr.addEventListener("click", () => {
+      const r = lista[+tr.dataset.i];
+      $("frase").value = r.frase;
+      trocarModo("uma");
+      mostrarResultado(r);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }));
+}
+
+async function analisarUma() {
+  const frase = $("frase").value.trim();
+  if (!frase) return;
+  $("analisar").disabled = true;
+  try { mostrarErro(""); mostrarResultado((await pedir([frase]))[0]); }
+  catch (e) { mostrarErro(e.message); }
+  finally { $("analisar").disabled = false; }
+}
+
+async function analisarLote() {
+  const frases = $("lote").value.split("\n").map((f) => f.trim()).filter(Boolean);
+  if (!frases.length) return;
+  $("analisar-lote").disabled = true;
+  try { mostrarErro(""); mostrarLote(await pedir(frases)); }
+  catch (e) { mostrarErro(e.message); }
+  finally { $("analisar-lote").disabled = false; }
+}
+
+function trocarModo(modo) {
+  document.querySelectorAll(".aba").forEach((b) => b.classList.toggle("ativa", b.dataset.modo === modo));
+  $("modo-uma").classList.toggle("escondido", modo !== "uma");
+  $("modo-lote").classList.toggle("escondido", modo !== "lote");
+}
+
+document.querySelectorAll(".aba").forEach((b) => b.addEventListener("click", () => trocarModo(b.dataset.modo)));
+$("analisar").addEventListener("click", analisarUma);
+$("analisar-lote").addEventListener("click", analisarLote);
+$("frase").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); analisarUma(); } });
+$("exemplos").addEventListener("change", (e) => { if (e.target.value) { $("frase").value = e.target.value; analisarUma(); } });
+$("grupos").addEventListener("change", (e) => {
+  const g = grupos[e.target.value];
+  if (g) $("lote").value = g.frases.join("\n");
+});
+
+fetch("/api/exemplos").then((r) => r.json()).then((dados) => {
+  grupos = dados;
+  $("exemplos").innerHTML += dados.map((g) =>
+    `<optgroup label="${escapar(g.grupo)}">${g.frases.map((f) => `<option value="${escapar(f)}">${escapar(f)}</option>`).join("")}</optgroup>`).join("");
+  $("grupos").innerHTML += dados.map((g, i) => `<option value="${i}">${escapar(g.grupo)} (${g.frases.length})</option>`).join("");
+});
+</script>
+</body>
+</html>
